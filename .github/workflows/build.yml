@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 env:
-  PANEL_URL: "https://yourdomain.com/panel/"
+  PANEL_URL: "https://i-ptv.net/Ibonew/"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,7 +12,7 @@ jobs:
       - name: Unzip project
         run: |
           unzip -o iptv-android.zip
-          sed -i "s|https://yourdomain.com/panel/|$PANEL_URL|" app/build.gradle.kts
+          sed -i "s|https://i-ptv.net/Ibonew/|$PANEL_URL|" app/build.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
