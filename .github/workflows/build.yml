@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: |
-          unzip -o my8k.zip
+          unzip -o My8kIPTV_Reviewed_Fixes.zip
           sed -i "s|https://i-ptv.net/My8k/My8kIPTV/backend/|$PANEL_URL|" app/build.gradle.kts
       - uses: actions/setup-java@v4
         with:
