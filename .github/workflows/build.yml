@@ -29,7 +29,7 @@ jobs:
           unzip -oq My8kIPTV_Reviewed_Fixes.zip -d source
 
           if [ ! -f source/My8kIPTV/android/gradlew ]; then
-            echo "ERROR: Android project path not found"
+            echo "ERROR: Android project not found"
             find source -maxdepth 5 -type f | head -100
             exit 1
           fi
@@ -40,6 +40,24 @@ jobs:
           fi
 
           echo "Android project found."
+
+      - name: Fix Android TV Material dependency
+        run: |
+          APP_DIR="source/My8kIPTV/android/app"
+
+          if grep -rlF 'androidx.tv:tv-material:1.0.0-alpha11' "$APP_DIR" \
+            --include='*.gradle' --include='*.gradle.kts'; then
+
+            find "$APP_DIR" -type f \
+              \( -name "*.gradle" -o -name "*.gradle.kts" \) \
+              -exec sed -i 's/androidx.tv:tv-material:1.0.0-alpha11/androidx.tv:tv-material:1.0.0/g' {} +
+
+            echo "TV Material dependency updated."
+          else
+            echo "ERROR: Expected TV Material dependency was not found."
+            grep -rn "tv-material" "$APP_DIR" || true
+            exit 1
+          fi
 
       - name: Remove unverified Gradle Wrapper JAR
         run: |
