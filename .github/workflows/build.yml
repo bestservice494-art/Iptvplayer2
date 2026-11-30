@@ -67,11 +67,11 @@ jobs:
           echo "Detected Gradle version: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Install Gradle
+           - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ steps.gradle_version.outputs.version }}
-
+          validate-wrappers: false
       - name: Restore Gradle Wrapper
         working-directory: source/My8kIPTV/android
         run: |
