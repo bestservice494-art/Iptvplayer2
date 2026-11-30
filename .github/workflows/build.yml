@@ -1,27 +1,60 @@
-name: Build APK
+
+name: Build My 8K IPTV APK
+
 on:
-  push:
   workflow_dispatch:
-env:
-  PANEL_URL: "https://i-ptv.net/My8k/My8kIPTV/backend"
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Unzip project
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project ZIP
         run: |
-          unzip -o My8kIPTV_Reviewed_Fixes.zip
-          sed -i "s|https://i-ptv.net/My8k/My8kIPTV/backend/|$PANEL_URL|" app/build.gradle.kts
-      - uses: actions/setup-java@v4
+          if [ ! -f "My8kIPTV_Reviewed_Fixes.zip" ]; then
+            echo "ERROR: My8kIPTV_Reviewed_Fixes.zip not found in repository root"
+            exit 1
+          fi
+
+      - name: Extract Android project
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          mkdir -p source
+          unzip -q My8kIPTV_Reviewed_Fixes.zip -d source
+          ls -la source/My8kIPTV/android
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        working-directory: source/My8kIPTV/android
+        env:
+          PANEL_BASE_URL: ${{ secrets.PANEL_BASE_URL }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          gradle-version: 8.7
-      - run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-debug-apk
-          path: app/build/outputs/apk/debug/my8k.apk
+          name: My-8k-IPTV-debug
+          path: source/My8kIPTV/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
