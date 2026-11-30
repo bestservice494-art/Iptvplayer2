@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 env:
-  PANEL_URL: "https://i-ptv.net/Ibonew/"
+  PANEL_URL: "https://i-ptv.net/My8k/My8kIPTV/backend"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,8 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: |
-          unzip -o iptv-android.zip
-          sed -i "s|https://i-ptv.net/Ibonew/|$PANEL_URL|" app/build.gradle.kts
+          unzip -o my8k.zip
+          sed -i "s|https://i-ptv.net/My8k/My8kIPTV/backend/|$PANEL_URL|" app/build.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,4 +24,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/my8k.apk
